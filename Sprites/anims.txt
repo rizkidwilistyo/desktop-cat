@@ -1,0 +1,29 @@
+# name frames cellWidth cellHeight baselineY  (cells are laid out left to right in <name>.png)
+artscale 3
+angry 16 244 224 221
+bite 16 253 202 199
+blink 16 190 213 210
+catching_a_fly 16 234 211 208
+catching_tail 16 234 210 207
+climb 16 240 298 296
+eat_drink 16 257 204 201
+grooming 16 197 216 213
+happy 16 225 248 245
+head_tilt 16 212 210 207
+hiding 16 282 211 208
+hunting 16 260 220 217
+idle 16 205 222 220
+judging 16 235 219 216
+jump 16 265 232 229
+lie_down 16 250 211 208
+play 16 247 219 216
+rolling_1 16 271 219 216
+rolling_2 16 251 201 198
+run 16 291 186 183
+sit 16 224 211 208
+sleep 16 228 162 159
+sleep_2 16 253 219 216
+stretching 16 253 244 242
+wake_up 16 220 211 208
+walk 16 242 202 199
+yawning 16 209 211 208
