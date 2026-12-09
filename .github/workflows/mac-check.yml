@@ -1,0 +1,45 @@
+# Runs the macOS version on a real Mac (GitHub's macOS runner): the Quartz loader check,
+# then the app itself for 30 seconds in self-test mode, with a screenshot.
+name: mac-check
+on:
+  push:
+    paths: ["desktopcat/**", "DesktopCat.pyw", "tests/**", ".github/workflows/mac-check.yml"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyObjC and Pillow
+        run: python -m pip install pyobjc-framework-Cocoa pyobjc-framework-Quartz pillow
+      - name: Behaviour simulation
+        run: python tests/sim.py
+      - name: Quartz loader matches Pillow
+        run: python tests/check_mac_loader.py
+      - name: Run the app for 30 s (self-test)
+        run: |
+          export DESKTOPCAT_SELFTEST=30 DESKTOPCAT_SELFTEST_REPORT="$PWD/selftest.txt"
+          python DesktopCat.pyw &
+          APP=$!
+          sleep 8;  screencapture -x shot1.png || true
+          sleep 10; screencapture -x shot2.png || true
+          ( sleep 90; kill $APP 2>/dev/null ) &
+          CODE=0; wait $APP || CODE=$?
+          echo "app exit code: $CODE"
+          cat selftest.txt
+          grep -q '^errors=none' selftest.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-selftest
+          path: |
+            selftest.txt
+            shot*.png
+            ~/Library/Application Support/DesktopCat/error.log
+          if-no-files-found: ignore
