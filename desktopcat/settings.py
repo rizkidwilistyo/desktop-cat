@@ -4,7 +4,12 @@ import sys
 SIZES = [("Tiny", 0.75), ("Small", 1.25), ("Medium", 2.0), ("Large", 3.0)]
 
 
+IS_MAC = sys.platform == "darwin"
+
+
 def data_dir():
+    if IS_MAC:
+        return os.path.expanduser("~/Library/Application Support/DesktopCat")
     return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "DesktopCat")
 
 
@@ -71,6 +76,8 @@ def autostart_command(script):
 
 
 def get_autostart():
+    if IS_MAC:
+        return os.path.exists(LAUNCH_AGENT)
     try:
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
@@ -81,6 +88,9 @@ def get_autostart():
 
 
 def set_autostart(on, script):
+    if IS_MAC:
+        _set_launch_agent(on, script)
+        return
     try:
         import winreg
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
@@ -91,5 +101,26 @@ def set_autostart(on, script):
                     winreg.DeleteValue(k, RUN_NAME)
                 except OSError:
                     pass
+    except OSError:
+        pass
+
+
+# ---- start at login on macOS (a LaunchAgent that runs the script with this Python) ----
+LAUNCH_AGENT = os.path.expanduser("~/Library/LaunchAgents/com.desktopcat.pet.plist")
+
+
+def _set_launch_agent(on, script):
+    try:
+        if not on:
+            if os.path.exists(LAUNCH_AGENT):
+                os.remove(LAUNCH_AGENT)
+            return
+        import plistlib
+        os.makedirs(os.path.dirname(LAUNCH_AGENT), exist_ok=True)
+        with open(LAUNCH_AGENT, "wb") as f:
+            plistlib.dump({"Label": "com.desktopcat.pet",
+                           "ProgramArguments": [sys.executable, os.path.abspath(script)],
+                           "RunAtLoad": True,
+                           "ProcessType": "Interactive"}, f)
     except OSError:
         pass
