@@ -1,6 +1,7 @@
 # Desktop Cat
 
-A little cat that lives on your Windows desktop. It walks along the taskbar, naps, grooms,
+A little cat that lives on your Windows desktop (and on macOS too: see
+[README-mac.md](README-mac.md)). It walks along the taskbar, naps, grooms,
 plays, climbs onto windows and reacts when you click it. It stays on top of other apps
 and has no app window, and clicks on the empty space around it go through to whatever
 is underneath.
@@ -61,13 +62,18 @@ Settings are saved to `%APPDATA%\DesktopCat\settings.txt`. If something goes wro
 
 - `DesktopCat.pyw`: the launcher you double-click
 - `desktopcat/`: the Python program (`cat.py` behaviour, `app.py` window/tray/menu,
-  `win32.py` Windows calls, `sprites.py` picture loading, `render.py` drawing)
+  `win32.py` Windows calls, `sprites.py` picture loading, `render.py` drawing).
+  The macOS version shares all of that except the platform layer: `mac_app.py`
+  (window, menu-bar icon, menu) and `macos.py` (screens, Dock, windows, Quartz picture
+  loading), both through PyObjC
+- `Start Desktop Cat.command`: macOS launcher (sets up PyObjC on first run)
 - `Sprites/`: the 27 cut-out animation strips plus `anims.txt`, shared by both versions
 - `tools/`: rebuilds `Sprites/` from the original sheets (`cat_<action>.jpg`, 4x4 grid):
   `pip install pillow numpy scipy`, then `python tools/build_sprites.py <sheets folder> Sprites`
 - `tests/`: `sim.py` simulates an hour of the cat's behaviour and checks rendering
   (needs Pillow, runs on any OS). `smoke_win.py` drives the window code against fake
-  Windows DLLs.
+  Windows DLLs, `smoke_mac.py` does the same for the macOS code with fake PyObjC.
+  `.github/workflows/mac-check.yml` runs the real macOS app on GitHub's macOS runner.
 - `csharp/`: the earlier C# (.NET 8) version that builds a single `.exe`. See
   [csharp/README.md](csharp/README.md). That exe is not code-signed, so Smart App Control
   blocks it.

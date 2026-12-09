@@ -24,6 +24,8 @@ jobs:
         run: python tests/check_mac_loader.py
       - name: Run the app for 30 s (self-test)
         run: |
+          open -a Calculator || true
+          sleep 3
           export DESKTOPCAT_SELFTEST=30 DESKTOPCAT_SELFTEST_REPORT="$PWD/selftest.txt"
           python DesktopCat.pyw &
           APP=$!
@@ -34,6 +36,22 @@ jobs:
           echo "app exit code: $CODE"
           cat selftest.txt
           grep -q '^errors=none' selftest.txt
+      - name: Print screenshots (bottom of the screen, base64 PNG)
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          for n in ("shot1.png", "shot2.png"):
+              if not os.path.exists(n):
+                  continue
+              im = Image.open(n).convert("RGB")
+              w, h = im.size
+              im = im.crop((0, h * 3 // 5, w, h))
+              im.thumbnail((900, 900))
+              b = io.BytesIO(); im.save(b, "PNG", optimize=True)
+              print("BEGIN", n, im.size); print(base64.b64encode(b.getvalue()).decode()); print("END", n)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
